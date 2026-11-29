@@ -74,13 +74,19 @@ a{color:inherit}
   body{padding:0 16px max(24px,env(safe-area-inset-bottom))}
   .who{padding-top:22px}
   .who h1{font-size:clamp(34px,10vw,56px)}
-  .stage{position:sticky;top:0;z-index:2;background:var(--paper);height:min(42vh,360px);height:min(42svh,360px);margin:8px -16px 6px}
-  .cap{font-size:11.5px}
+  /* big at the top of the page; as you scroll, app.js moves --p from 0 to 1 and the dots shrink into a pinned strip */
+  .stage{position:sticky;top:0;z-index:2;background:var(--paper);height:min(56vh,460px);height:min(56svh,460px);margin:8px -16px 0;
+    clip-path:inset(0 0 calc(var(--p,0) * var(--cut,0) * 1px) 0)}
+  .stage canvas{transform-origin:50% 0;transform:translateY(calc(var(--p,0) * var(--ty,0) * 1px)) scale(calc(1 + var(--p,0) * (var(--k,1) - 1)))}
+  .stage.glide canvas{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .stage::after{content:"";position:absolute;left:16px;right:16px;bottom:calc(var(--p,0) * var(--cut,0) * 1px);height:2px;background:var(--ink)}
+  .cap{font-size:11.5px;opacity:calc(1 - var(--p,0) * 3)}
+  .list{border-top:0}
   .list li{grid-template-columns:24px minmax(0,1fr);padding:12px 0}
   .list li::before{left:-10px}
   .go{grid-column:2;margin-top:6px}
-  .links{padding-top:22px}
-  .links nav{gap:24px 16px}
+  .links{flex-direction:column;align-items:flex-start;gap:18px;padding-top:24px}
+  .links nav{display:grid;grid-template-columns:repeat(3,max-content);gap:24px 28px}
 }
 
 @media (prefers-reduced-motion:reduce){

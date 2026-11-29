@@ -8,6 +8,7 @@
   const ctx = cv.getContext('2d');
   const cap = document.getElementById('cap');
   const list = document.getElementById('list');
+  const who = document.querySelector('.who');
   const rows = [...list.querySelectorAll('li[data-shape]')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -43,11 +44,40 @@
     } else {
       region = { x: 16, y: 10, w: Math.max(200, W - 32), h: Math.max(200, H - 40) };
     }
-    s = Math.max(4.2, Math.sqrt((region.w * region.h) / 9000));
+    s = Math.max(wide.matches ? 4.2 : 3.6, Math.sqrt((region.w * region.h) / 9000));
     cols = Math.max(8, Math.floor(region.w / s));
     rowsN = Math.max(8, Math.floor(region.h / (s * 0.866)));
     maxR = s * 0.58;
+    // phones: the dots area is pinned to the top and gives up its lower half as you scroll
+    cutPx = wide.matches ? 0 : Math.round(H * 0.5);
+    stickAt = who.offsetTop + who.offsetHeight + (parseFloat(getComputedStyle(stage).marginTop) || 0);
+    stage.style.setProperty('--cut', cutPx);
   }
+
+  /* ---------- phones: big at the top of the page, a compact pinned strip once you scroll ---------- */
+  let cutPx = 0, stickAt = 0, compactP = 0, glideT = 0;
+  function onScroll() {
+    let p = 0;
+    if (!wide.matches && cutPx) p = Math.max(0, Math.min(1, (window.scrollY - stickAt) / cutPx));
+    if (p !== compactP) { compactP = p; stage.style.setProperty('--p', p.toFixed(4)); }
+  }
+  // how much the current shape must shrink and move to sit centred in the strip
+  function fitCompact(sh) {
+    let k = 1, ty = 0;
+    if (!wide.matches && cutPx && sh && sh.box) {
+      const band = H - cutPx, top = sh.box.minY - maxR, bottom = sh.box.maxY + maxR;
+      k = Math.min(1, (band - 38) / (bottom - top));
+      ty = band / 2 - 1 - (k * (top + bottom)) / 2;
+    }
+    stage.style.setProperty('--k', k.toFixed(4));
+    stage.style.setProperty('--ty', ty.toFixed(1));
+  }
+  function glide() {
+    stage.classList.add('glide');
+    clearTimeout(glideT);
+    glideT = setTimeout(() => stage.classList.remove('glide'), 700);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   /* ---------- rasterising a shape into dots ---------- */
   function canvasOf(w, h) {
@@ -126,7 +156,7 @@
     else drawText(a, A.width, A.height, sh.lines);
     const d = downsample(A, cols, rowsN);
     const pts = [];
-    let minX = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     const [lo, hi] = sh.levels || [0, 1], gamma = sh.gamma || 1;
     const photo = sh.kind === 'photo' && sh.rect;
     const fade = photo ? (sh.fade || 0) : 0;
@@ -163,13 +193,17 @@
         pts.push(x, y, rad);
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
         if (y > maxY) maxY = y;
       }
     }
-    if (!pts.length) pts.push(region.x + region.w / 2, region.y + region.h / 2, 0);
+    if (!pts.length) {
+      pts.push(region.x + region.w / 2, region.y + region.h / 2, 0);
+      minX = maxX = pts[0]; minY = maxY = pts[1];
+    }
     sh.pts = Float32Array.from(pts);
     sh.count = pts.length / 3;
-    sh.box = { minX, maxX, maxY };
+    sh.box = { minX, maxX, minY, maxY };
   }
 
   /* ---------- particles ---------- */
@@ -262,12 +296,18 @@
     setTargets(sh);
     colFrom = colNow; colTo = rgb(sh.color); colT0 = performance.now();
     placeCap(sh);
+    if (compactP > 0.01 && !reduce) glide();
+    fitCompact(sh);
     for (const li of rows) li.classList.toggle('on', li.dataset.shape === key);
     schedule();
   }
 
   /* ---------- input ---------- */
-  const local = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // pointer position in the dots' own coordinates, whatever size the canvas is drawn at
+  const local = e => {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) * (W / (r.width || 1)), (e.clientY - r.top) * (H / (r.height || 1))];
+  };
 
   window.addEventListener('pointermove', e => {
     const [x, y] = local(e);
@@ -326,12 +366,14 @@
     let most = 1;
     for (const key of ORDER) { rasterize(SHAPES[key]); most = Math.max(most, SHAPES[key].count); }
     alloc(most);
+    onScroll();
   }
 
-  let resizeT = 0, lastW = 0;
+  let resizeT = 0, lastW = 0, ready = false;
   window.addEventListener('resize', () => {
     clearTimeout(resizeT);
     resizeT = setTimeout(() => {
+      if (!ready) return; // the photo has not loaded yet; the first build is still to come
       const r = stage.getBoundingClientRect();
       if (!wide.matches && Math.abs(r.width - lastW) < 1) return; // phone address bar show/hide
       lastW = r.width;
@@ -352,6 +394,7 @@
     if (img) SHAPES.me.img = img;
     else Object.assign(SHAPES.me, { kind: 'text', lines: ['JA'] });
     build();
+    ready = true;
     lastW = stage.getBoundingClientRect().width;
     show('me', true);
     if (autoOn) autoTimer = setTimeout(auto, 3400);
