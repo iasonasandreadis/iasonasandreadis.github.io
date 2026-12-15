@@ -42,7 +42,7 @@
       const x = list.getBoundingClientRect().right + Math.max(40, W * 0.04);
       region = { x, y: H * 0.07, w: Math.max(240, W - x - Math.max(28, W * 0.04)), h: H * 0.8 };
     } else {
-      region = { x: 16, y: 10, w: Math.max(200, W - 32), h: Math.max(200, H - 40) };
+      region = { x: 16, y: 10, w: Math.max(200, W - 32), h: Math.max(1, H - 64) };
     }
     s = Math.max(wide.matches ? 4.2 : 3.6, Math.sqrt((region.w * region.h) / 9000));
     cols = Math.max(8, Math.floor(region.w / s));
@@ -275,6 +275,7 @@
     }
     ctx.fill();
     pvx *= 0.85; pvy *= 0.85;
+    if (energy / N < 0.4) cap.style.visibility = '';
     const moving = act && now - lastMove < 900;
     if (moving || ct < 1 || energy / N > 0.004) schedule();
   }
@@ -284,9 +285,13 @@
   function placeCap(sh) {
     cap.textContent = sh.cap;
     cap.style.color = sh.color === '#16140f' ? '' : sh.color;
+    if (!wide.matches) {
+      cap.style.transform = '';
+      return;
+    }
     const w = cap.offsetWidth;
     const left = Math.max(region.x, Math.min(sh.box.minX - maxR, W - w - 16));
-    const top = Math.min(H - 22, sh.box.maxY + maxR + (wide.matches ? 18 : 10));
+    const top = Math.min(H - 22, sh.box.maxY + maxR + 18);
     cap.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
   }
   function show(key, force) {
@@ -295,6 +300,8 @@
     current = key;
     setTargets(sh);
     colFrom = colNow; colTo = rgb(sh.color); colT0 = performance.now();
+    // On touch screens wait for the dots to form before revealing their label.
+    cap.style.visibility = wide.matches || reduce ? '' : 'hidden';
     placeCap(sh);
     if (compactP > 0.01 && !reduce) glide();
     fitCompact(sh);
@@ -369,14 +376,13 @@
     onScroll();
   }
 
-  let resizeT = 0, lastW = 0, ready = false;
+  let resizeT = 0, ready = false;
   window.addEventListener('resize', () => {
     clearTimeout(resizeT);
     resizeT = setTimeout(() => {
       if (!ready) return; // the photo has not loaded yet; the first build is still to come
       const r = stage.getBoundingClientRect();
-      if (!wide.matches && Math.abs(r.width - lastW) < 1) return; // phone address bar show/hide
-      lastW = r.width;
+      if (!wide.matches && r.width === W && r.height === H) return; // phone address bar show/hide
       build(); show(current || 'me', true);
     }, 160);
   });
@@ -395,7 +401,6 @@
     else Object.assign(SHAPES.me, { kind: 'text', lines: ['JA'] });
     build();
     ready = true;
-    lastW = stage.getBoundingClientRect().width;
     show('me', true);
     if (autoOn) autoTimer = setTimeout(auto, 3400);
   });
