@@ -1,0 +1,60 @@
+# Iasonas Andreadis
+
+> Iasonas Andreadis also goes by Jason Andreadis and uses @jayandreadis online. He builds software and creates short-form videos in Athens, Greece. He previously competed in robotics.
+
+[Personal website](https://jayandreadis.com/) · [Email](mailto:iasonasandreadis@gmail.com)
+
+## Selected work
+
+### Thespis
+
+Iasonas is building Thespis, an app that helps creators find video ideas, write scripts and edit footage. For questions about the app, [contact Iasonas](mailto:iasonasandreadis@gmail.com?subject=Thespis).
+
+[Thespis on the portfolio](https://jayandreadis.com/#thespis)
+
+### User-generated content (UGC)
+
+Iasonas has made short videos for Lovable, Manus, Softr and Prime Meridian. His portfolio reports more than 500,000 views in under 30 days for his UGC work.
+
+[Video portfolio](https://jaycreates.com/)
+
+### Content repurposing tool
+
+Iasonas and friends built a system that makes short videos for paid UGC campaigns, publishes them across accounts and tracks views. The team recorded 8.4 million views across roughly 50 accounts in three months. The case study describes the collaboration and how the team counted views.
+
+[Content repurposing case study](https://jayandreadis.com/split-factory-site/)
+
+## Other software
+
+### StudySocial
+
+StudySocial lets students time study sessions, see when friends are studying and share photos. A friend proposed the idea and brainstormed it with Iasonas. Iasonas directed development and ran a school beta that attracted 50 sign-ups in 12 days.
+
+[StudySocial case study](https://jayandreadis.com/studysocial-case-study/) · [StudySocial app](https://studysocial.gr/)
+
+### Line Runner
+
+Line Runner fits a drawing to real streets so a runner can trace the shape with GPS.
+
+[Line Runner app](https://linerunner-art.vercel.app/)
+
+### Foni
+
+Foni is a free, open-source dictation app for Mac. Hold a key to dictate, then release it to insert the text where you are typing.
+
+[Foni website](https://jayandreadis.com/foni/) · [Foni source code](https://github.com/iasonasandreadis/foni)
+
+## Robotics
+
+Iasonas co-founded Pyroneers, team 10261, Greece’s first team in the FIRST Robotics Competition (FRC). The team earned the Creativity Award in Istanbul in 2025. His earlier robotics experience includes FIRST LEGO League and FIRST Tech Challenge.
+
+[Pyroneers case study](https://jayandreadis.com/pyroneers-case-study/)
+
+## Profiles
+
+- [GitHub](https://github.com/iasonasandreadis)
+- [LinkedIn](https://www.linkedin.com/in/iasonas-andreadis-038b76330/)
+- [Instagram](https://www.instagram.com/jayandreadis/)
+- [TikTok](https://www.tiktok.com/@jayandreadis)
+- [X](https://x.com/jayandreadis)
+- [YouTube](https://www.youtube.com/@jayandreadis)

@@ -1,0 +1,27 @@
+# Iasonas Andreadis
+
+> Iasonas Andreadis (Jason Andreadis, @jayandreadis) builds software and makes short-form videos in Athens, Greece. His current project is Thespis, an app for video creators.
+
+## Profile
+
+- [Personal website](https://jayandreadis.com/): Official bio, selected work and contact details.
+- [Full text profile](https://jayandreadis.com/llms-full.txt): Bio, project descriptions, collaboration credits and links in one file.
+
+## Selected work
+
+- [Thespis](https://jayandreadis.com/#thespis): An app in development for finding video ideas, writing scripts and editing footage.
+- [UGC portfolio](https://jaycreates.com/): Short-form videos for brands including Lovable and Manus.
+- [Content repurposing case study](https://jayandreadis.com/split-factory-site/): How a collaborative video system recorded 8.4 million views in three months.
+
+## Other software and robotics
+
+- [StudySocial case study](https://jayandreadis.com/studysocial-case-study/): A social study timer and its school beta.
+- [Pyroneers case study](https://jayandreadis.com/pyroneers-case-study/): Co-founding Greece’s first FIRST Robotics Competition team.
+- [Line Runner](https://linerunner-art.vercel.app/): Turn drawings into GPS running routes.
+- [Foni](https://jayandreadis.com/foni/): Free, open-source dictation for Mac.
+
+## Optional
+
+- [GitHub](https://github.com/iasonasandreadis): Public code.
+- [LinkedIn](https://www.linkedin.com/in/iasonas-andreadis-038b76330/): Professional profile and robotics background.
+- [YouTube](https://www.youtube.com/@jayandreadis): Videos.

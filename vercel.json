@@ -1,5 +1,12 @@
 {
+  "headers": [
+    {
+      "source": "/foni/",
+      "headers": [{ "key": "Link", "value": "<https://jayandreadis.com/foni/>; rel=\"canonical\"" }]
+    }
+  ],
   "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/foni", "destination": "/foni/", "permanent": true },
     { "source": "/split-factory-site", "destination": "/split-factory-site/", "permanent": true },
     { "source": "/studysocial-case-study", "destination": "/studysocial-case-study/", "permanent": true },
