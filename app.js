@@ -14,10 +14,40 @@
   const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const wide = matchMedia('(min-width: 900px)');
 
+  // Keep the native pointer and use a short pulse for taps.
+  const ring = document.querySelector('.pointer-ring');
+  const hideRing = () => ring.classList.remove('tracking', 'over-link', 'pressed');
+  const positionRing = e => {
+    ring.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+  };
+  window.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || reduce) return;
+    positionRing(e);
+    ring.classList.add('tracking');
+    ring.classList.toggle('over-link', !!e.target.closest('a'));
+  }, { passive: true });
+  window.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') ring.classList.add('pressed');
+    else hideRing();
+  });
+  window.addEventListener('pointerup', e => {
+    ring.classList.remove('pressed');
+    if (reduce || e.pointerType !== 'touch' || !ring.animate) return;
+    positionRing(e);
+    ring.animate([
+      { opacity: .45, scale: '.65' },
+      { opacity: 0, scale: '1.65' }
+    ], { duration: 320, easing: 'ease-out' });
+  });
+  document.documentElement.addEventListener('mouseleave', hideRing);
+  window.addEventListener('blur', hideRing);
+  window.addEventListener('pointercancel', hideRing);
+
   const SHAPES = {
     // crop = [x, y, width, height] as fractions of the photo; levels = [darkest, brightest that still gets a dot]
     me:    { kind: 'photo', src: 'img/portrait-2.jpg', crop: [0.22, 0.17, 0.66, 0.64], levels: [0.04, 0.72], gamma: 1.3, cut: [0.5, 0.55], cutSoft: 0.38, color: '#16140f',
-             cap: canHover ? 'Hover a line · click anywhere' : 'Tap a line' },
+             cap: canHover ? 'Hover over a project or click the dots' : 'Tap a project or the dots' },
+    thespis: { kind: 'text', lines: ['Thespis'], color: '#2440c8', cap: 'Currently building · Video creation app' },
     frc:   { kind: 'text', lines: ['1st'], color: '#d9361c', cap: 'Greek team in FRC · Creativity Award 2025' },
     video: { kind: 'text', lines: ['8.4M'], color: '#2440c8', cap: 'Recorded views · Aug to Nov 2026' },
     study: { kind: 'text', lines: ['50'], color: '#5b3fd4', cap: 'Sign-ups in 12 days · Oct 2026' },
@@ -26,7 +56,7 @@
     ugc:   { kind: 'text', lines: ['500K+'], color: '#b4552d', cap: 'Views in under 30 days' },
     first: { kind: 'text', lines: ['FLL FTC', 'FGC FRC'], color: '#16140f', cap: 'All four FIRST programs · 2022 to 2026' },
   };
-  const ORDER = ['me', 'ugc', 'video', 'study', 'frc', 'run', 'foni', 'first'];
+  const ORDER = ['me', ...rows.map(row => row.dataset.shape)];
 
   /* ---------- geometry ---------- */
   let W = 0, H = 0, region = null, s = 6, cols = 0, rowsN = 0, maxR = 3;
@@ -39,8 +69,8 @@
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (wide.matches) {
-      const x = list.getBoundingClientRect().right + Math.max(40, W * 0.04);
-      region = { x, y: H * 0.07, w: Math.max(240, W - x - Math.max(28, W * 0.04)), h: H * 0.8 };
+      const x = W * 0.03;
+      region = { x, y: H * 0.07, w: W - 2 * x, h: H * 0.8 };
     } else {
       region = { x: 16, y: 10, w: Math.max(200, W - 32), h: Math.max(1, H - 64) };
     }
@@ -109,7 +139,7 @@
   }
 
   function drawText(a, aw, ah, lines) {
-    const font = px => `800 ${px}px "Bricolage Grotesque", "Arial Black", sans-serif`;
+    const font = px => `bold ${px}px "Helvetica Neue", Arial, sans-serif`;
     a.fillStyle = '#000'; a.textAlign = 'center'; a.textBaseline = 'alphabetic';
     if ('letterSpacing' in a) a.letterSpacing = '0.01em';
     let px = 200; a.font = font(px);
@@ -283,16 +313,8 @@
   /* ---------- states ---------- */
   let current = '';
   function placeCap(sh) {
-    cap.textContent = sh.cap;
+    cap.textContent = reduce && key === 'me' ? '' : sh.cap;
     cap.style.color = sh.color === '#16140f' ? '' : sh.color;
-    if (!wide.matches) {
-      cap.style.transform = '';
-      return;
-    }
-    const w = cap.offsetWidth;
-    const left = Math.max(region.x, Math.min(sh.box.minX - maxR, W - w - 16));
-    const top = Math.min(H - 22, sh.box.maxY + maxR + 18);
-    cap.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
   }
   function show(key, force) {
     const sh = SHAPES[key];
@@ -328,9 +350,9 @@
   window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') release(); });
   window.addEventListener('pointercancel', release);
 
-  // click or tap on empty space: blow the dots outward
+  // click or tap on the portrait: blow the dots outward
   window.addEventListener('pointerdown', e => {
-    if (reduce || !N || e.target.closest('a, .list li, .links, .who')) return;
+    if (reduce || !N || !stage.contains(e.target)) return;
     const [x, y] = local(e);
     if (y < 0 || y > H) return;
     const RB = Math.max(160, Math.min(W, H) * 0.38);
@@ -345,19 +367,12 @@
     schedule();
   });
 
-  let autoOn = !canHover && !reduce, autoTimer = 0;
-  function auto() {
-    if (!autoOn) return;
-    show(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]);
-    autoTimer = setTimeout(auto, current === 'me' ? 3400 : 2700);
-  }
-  function stopAuto() { autoOn = false; clearTimeout(autoTimer); }
-
+  stage.addEventListener('click', () => show('me'));
   for (const li of rows) {
     const key = li.dataset.shape;
     li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(key); });
-    li.addEventListener('click', e => { if (e.target.closest('a')) return; stopAuto(); show(key, true); });
-    li.addEventListener('focusin', () => { stopAuto(); show(key); });
+    li.addEventListener('click', e => { if (!e.target.closest('a')) show(key); });
+    li.addEventListener('focusin', () => show(key));
   }
   list.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show('me'); });
   list.addEventListener('focusout', e => { if (!list.contains(e.relatedTarget)) show('me'); });
@@ -392,16 +407,11 @@
     im.onload = () => res(im); im.onerror = () => res(null);
     im.src = src;
   });
-  const fontsReady = document.fonts && document.fonts.load
-    ? Promise.race([document.fonts.load('800 100px "Bricolage Grotesque"').catch(() => {}), new Promise(r => setTimeout(r, 2500))])
-    : Promise.resolve();
-
-  Promise.all([fontsReady, loadImg(SHAPES.me.src)]).then(([, img]) => {
+  loadImg(SHAPES.me.src).then(img => {
     if (img) SHAPES.me.img = img;
     else Object.assign(SHAPES.me, { kind: 'text', lines: ['JA'] });
     build();
     ready = true;
     show('me', true);
-    if (autoOn) autoTimer = setTimeout(auto, 3400);
   });
 })();

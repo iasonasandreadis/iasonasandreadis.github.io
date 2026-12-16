@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Iasonas Andreadis · Robotics, software, UGC · Athens</title>
-<meta name="description" content="Iasonas (Jason) Andreadis, 17, from Athens, Greece. Co-founded Pyroneers, Greece's first FRC robotics team, built a short-video system that reached 8.4M views, made StudySocial, Line Runner and Foni, and makes UGC for Lovable, Manus and more.">
+<title>Iasonas Andreadis · Apps, software and short-form video</title>
+<meta name="description" content="Iasonas (Jason) Andreadis makes videos for brands, co-built a content repurposing tool and is now building Thespis, an app for video creators.">
 <meta name="author" content="Iasonas Andreadis">
 <link rel="canonical" href="https://jayandreadis.com/">
 <meta property="og:site_name" content="Iasonas Andreadis">
 <meta property="og:title" content="Iasonas Andreadis">
-<meta property="og:description" content="Robotics, software, UGC. Athens, Greece.">
+<meta property="og:description" content="Apps, software and short-form video. Currently building Thespis.">
 <meta property="og:image" content="https://jayandreadis.com/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jayandreadis.com/img/og.png">
-<meta name="theme-color" content="#f3efe6">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
@@ -47,62 +47,73 @@
   ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
-<body>
-
-<header class="who">
-  <h1>Iasonas Andreadis</h1>
-  <p class="tag">Jason · 17 · Athens, Greece</p>
+<body id="top">
+<header class="masthead">
+  <a class="name" href="#top">Iasonas Andreadis</a>
+  <nav aria-label="Primary">
+    <a href="#work">work</a>
+    <a href="#contact">contact</a>
+  </nav>
+  <span class="location">Athens, Greece</span>
 </header>
+
+<main>
+<section class="who" aria-labelledby="intro">
+  <p class="label">about</p>
+  <h1 id="intro">hi, i’m jason!</h1>
+  <p>I build software and make videos. I used to build robots, too.</p>
+  <p>I’ve created UGC for Lovable and Manus. With friends, I also built a tool for repurposing content.</p>
+  <p>Right now I’m building Thespis, an app for video creators.</p>
+  <a class="email" href="mailto:iasonasandreadis@gmail.com">iasonasandreadis@gmail.com</a>
+</section>
 
 <div class="stage" id="stage" aria-hidden="true">
   <canvas id="dots"></canvas>
   <p class="cap" id="cap"></p>
 </div>
 
-<ol class="list" id="list">
-  <li data-shape="ugc" style="--c:#b4552d;--ci:#9a4322">
-    <span class="n">01</span>
-    <div class="what"><h2>UGC videos</h2><p>Lovable, Manus, Softr, Prime Meridian and more. 500K+ views in under 30 days.</p></div>
+<section id="work" aria-labelledby="work-title">
+<h2 class="label" id="work-title">selected work <span>[08]</span></h2>
+<ul class="list" id="list">
+  <li data-shape="thespis" style="--ci:#2440c8">
+    <div class="what"><h3>Thespis</h3><p>I’m building an app that helps creators find video ideas, write scripts and edit their footage.</p></div>
+    <p class="go"><a href="mailto:iasonasandreadis@gmail.com?subject=Thespis">Get in touch</a></p>
+  </li>
+  <li data-shape="ugc" style="--ci:#9a4322">
+    <div class="what"><h3>UGC videos</h3><p>Lovable, Manus, Softr, Prime Meridian and more. 500K+ views in under 30 days.</p></div>
     <p class="go"><a href="https://jaycreates.com/">Portfolio</a></p>
   </li>
-  <li data-shape="video" style="--c:#2440c8;--ci:#2440c8">
-    <span class="n">02</span>
-    <div class="what"><h2>The video machine</h2><p>8.4M views in 3 months across ~50 accounts. Built with friends.</p></div>
+  <li data-shape="video" style="--ci:#2440c8">
+    <div class="what"><h3>Content repurposing tool</h3><p>8.4M views in 3 months across ~50 accounts. Built with friends.</p></div>
     <p class="go"><a href="https://jayandreadis.com/split-factory-site/">Case study</a></p>
   </li>
-  <li data-shape="study" style="--c:#5b3fd4;--ci:#5b3fd4">
-    <span class="n">03</span>
-    <div class="what"><h2>StudySocial</h2><p>Social study app. 50 sign-ups at my school in 12 days.</p></div>
+  <li data-shape="study" style="--ci:#5b3fd4">
+    <div class="what"><h3>StudySocial</h3><p>Social study app. 50 sign-ups at my school in 12 days.</p></div>
     <p class="go"><a href="https://jayandreadis.com/studysocial-case-study/">Case study</a><a href="https://studysocial.gr/">App</a></p>
   </li>
-  <li data-shape="frc" style="--c:#d9361c;--ci:#b02a13">
-    <span class="n">04</span>
-    <div class="what"><h2>Pyroneers FRC #10261</h2><p>Co-founded Greece's first FRC team. Creativity Award, Istanbul 2025.</p></div>
+  <li data-shape="frc" style="--ci:#b02a13">
+    <div class="what"><h3>Pyroneers FRC #10261</h3><p>Co-founded Greece's first FRC team. Creativity Award, Istanbul 2025.</p></div>
     <p class="go"><a href="https://jayandreadis.com/pyroneers-case-study/">Case study</a></p>
   </li>
-  <li data-shape="run" style="--c:#1d7a4a;--ci:#1d7a4a">
-    <span class="n">05</span>
-    <div class="what"><h2>Line Runner</h2><p>Fits any shape onto real streets for GPS-art runs.</p></div>
+  <li data-shape="run" style="--ci:#1d7a4a">
+    <div class="what"><h3>Line Runner</h3><p>Fits any shape onto real streets for GPS-art runs.</p></div>
     <p class="go"><a href="https://linerunner-art.vercel.app/">Open</a></p>
   </li>
-  <li data-shape="foni" style="--c:#0e7490;--ci:#0e7490">
-    <span class="n">06</span>
-    <div class="what"><h2>Foni</h2><p>Free, open-source dictation for Mac. Hold a key, talk, and the text appears where you type.</p></div>
+  <li data-shape="foni" style="--ci:#0e7490">
+    <div class="what"><h3>Foni</h3><p>Free, open-source dictation for Mac. Hold a key, talk, and the text appears where you type.</p></div>
     <p class="go"><a href="https://jayandreadis.com/foni/">Site</a><a href="https://github.com/iasonasandreadis/foni">GitHub</a></p>
   </li>
-  <li data-shape="first" style="--c:#16140f;--ci:#16140f">
-    <span class="n">07</span>
-    <div class="what"><h2>FIRST robotics</h2><p>FLL 2nd in California '23 · FTC Motivate Award '24 · Greek national team '24.</p></div>
+  <li data-shape="first" style="--ci:#16140f">
+    <div class="what"><h3>FIRST robotics</h3><p>FLL 2nd in California '23 · FTC Motivate Award '24 · Greek national team '24.</p></div>
     <p class="go"><a href="https://www.linkedin.com/in/iasonas-andreadis-038b76330/">LinkedIn</a></p>
   </li>
-</ol>
+</ul>
+</section>
+</main>
 
-<footer class="links">
+<footer class="links" id="contact">
   <p class="handle">@jayandreadis</p>
   <nav aria-label="Accounts">
     <a href="https://www.linkedin.com/in/iasonas-andreadis-038b76330/">LinkedIn</a>
@@ -114,6 +125,7 @@
   </nav>
 </footer>
 
-<script src="app.js?v=12" defer></script>
+<div class="pointer-ring" aria-hidden="true"></div>
+<script src="app.js?v=15" defer></script>
 </body>
 </html>
