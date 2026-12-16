@@ -20,7 +20,7 @@ Iasonas has made short videos for Lovable, Manus, Softr and Prime Meridian. His 
 
 ### Content repurposing tool
 
-Iasonas and friends built a system that makes short videos for paid UGC campaigns, publishes them across accounts and tracks views. The team recorded 8.4 million views across roughly 50 accounts in three months. The case study describes the collaboration and how the team counted views.
+Iasonas and friends built a system that makes short videos for paid UGC campaigns, publishes them across accounts and tracks views. The project has recorded 10M+ views overall. The case study documents 8.4 million views across roughly 50 accounts in three months. The case study describes the collaboration and how the team counted views.
 
 [Content repurposing case study](https://jayandreadis.com/split-factory-site/)
 
