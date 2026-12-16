@@ -14,47 +14,40 @@
   const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const wide = matchMedia('(min-width: 900px)');
 
-  // Keep the native pointer and use a short pulse for taps.
-  const ring = document.querySelector('.pointer-ring');
-  const hideRing = () => ring.classList.remove('tracking', 'over-link', 'pressed');
-  const positionRing = e => {
-    ring.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-  };
-  window.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || reduce) return;
-    positionRing(e);
-    ring.classList.add('tracking');
-    ring.classList.toggle('over-link', !!e.target.closest('a'));
-  }, { passive: true });
-  window.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') ring.classList.add('pressed');
-    else hideRing();
-  });
-  window.addEventListener('pointerup', e => {
-    ring.classList.remove('pressed');
-    if (reduce || e.pointerType !== 'touch' || !ring.animate) return;
-    positionRing(e);
-    ring.animate([
-      { opacity: .45, scale: '.65' },
-      { opacity: 0, scale: '1.65' }
-    ], { duration: 320, easing: 'ease-out' });
-  });
-  document.documentElement.addEventListener('mouseleave', hideRing);
-  window.addEventListener('blur', hideRing);
-  window.addEventListener('pointercancel', hideRing);
+  // The companion trails the native pointer, leaving the click target clear.
+  const companion = document.querySelector('.companion');
+  const hideCompanion = () => companion.classList.remove('visible', 'happy', 'pressed');
+  if (canHover && !reduce) {
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return hideCompanion();
+      const x = e.clientX + (e.clientX > innerWidth - 60 ? -48 : 12);
+      const y = e.clientY + (e.clientY > innerHeight - 60 ? -48 : 8);
+      companion.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      companion.classList.toggle('happy', !!e.target.closest('a, [data-shape], #stage'));
+      companion.classList.add('visible');
+    }, { passive: true });
+    window.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') companion.classList.add('pressed');
+      else hideCompanion();
+    });
+    window.addEventListener('pointerup', () => companion.classList.remove('pressed'));
+    document.documentElement.addEventListener('pointerleave', hideCompanion);
+    window.addEventListener('blur', hideCompanion);
+    window.addEventListener('pointercancel', hideCompanion);
+  }
 
   const SHAPES = {
     // crop = [x, y, width, height] as fractions of the photo; levels = [darkest, brightest that still gets a dot]
     me:    { kind: 'photo', src: 'img/portrait-2.jpg', crop: [0.22, 0.17, 0.66, 0.64], levels: [0.04, 0.72], gamma: 1.3, cut: [0.5, 0.55], cutSoft: 0.38, color: '#16140f',
              cap: canHover ? 'Hover over a project or click the dots' : 'Tap a project or the dots' },
     thespis: { kind: 'text', lines: ['Thespis'], color: '#2440c8', cap: 'Currently building · Video creation app' },
-    frc:   { kind: 'text', lines: ['1st'], color: '#d9361c', cap: 'Greek team in FRC · Creativity Award 2025' },
+    frc:   { kind: 'text', lines: ['1st'], color: '#2440c8', cap: 'Greek team in FRC · Creativity Award 2025' },
     video: { kind: 'text', lines: ['8.4M'], color: '#2440c8', cap: 'Recorded views · Aug to Nov 2026' },
-    study: { kind: 'text', lines: ['50'], color: '#5b3fd4', cap: 'Sign-ups in 12 days · Oct 2026' },
-    run:   { kind: 'route', color: '#1d7a4a', cap: 'GPS art, planned on real streets' },
-    foni:  { kind: 'text', lines: ['0.5s'], color: '#0e7490', cap: 'From letting go of the key to typed text' },
-    ugc:   { kind: 'text', lines: ['500K+'], color: '#b4552d', cap: 'Views in under 30 days' },
-    first: { kind: 'text', lines: ['FLL FTC', 'FGC FRC'], color: '#16140f', cap: 'All four FIRST programs · 2022 to 2026' },
+    study: { kind: 'text', lines: ['50'], color: '#2440c8', cap: 'Sign-ups in 12 days · Oct 2026' },
+    run:   { kind: 'route', color: '#2440c8', cap: 'GPS art, planned on real streets' },
+    foni:  { kind: 'text', lines: ['0.5s'], color: '#2440c8', cap: 'From letting go of the key to typed text' },
+    ugc:   { kind: 'text', lines: ['500K+'], color: '#2440c8', cap: 'Views in under 30 days' },
+    first: { kind: 'text', lines: ['FLL FTC', 'FGC FRC'], color: '#2440c8', cap: 'All four FIRST programs · 2022 to 2026' },
   };
   const ORDER = ['me', ...rows.map(row => row.dataset.shape)];
 
@@ -105,7 +98,7 @@
   function glide() {
     stage.classList.add('glide');
     clearTimeout(glideT);
-    glideT = setTimeout(() => stage.classList.remove('glide'), 700);
+    glideT = setTimeout(() => stage.classList.remove('glide'), 300);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -313,8 +306,8 @@
   /* ---------- states ---------- */
   let current = '';
   function placeCap(sh) {
-    cap.textContent = reduce && key === 'me' ? '' : sh.cap;
-    cap.style.color = sh.color === '#16140f' ? '' : sh.color;
+    cap.textContent = reduce && sh === SHAPES.me ? '' : sh.cap;
+    cap.style.color = sh === SHAPES.me ? '' : sh.color;
   }
   function show(key, force) {
     const sh = SHAPES[key];
