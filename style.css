@@ -111,7 +111,6 @@ h3 { font-size: clamp(23px,2vw,30px); line-height: 1.16; font-weight: 500; lette
   .go { grid-column: 2; margin-top: 4px; gap: 24px }
 }
 @media (max-width: 899.98px) {
-  html { scroll-padding-top: min(24svh, 50vw, 210px) }
   body { max-width: 640px }
   .location { display: none }
   .masthead { padding-block: 10px; font-size: 15px }
@@ -130,19 +129,12 @@ h3 { font-size: clamp(23px,2vw,30px); line-height: 1.16; font-weight: 500; lette
   .who .lead { font-size: 21px }
   h1 { font-size: clamp(48px, 14vw, 78px); margin-bottom: 24px }
   .stage {
-    top: 0;
-    z-index: 1;
-    height: min(48svh, 100vw, 420px);
+    position: relative;
+    top: auto;
+    height: min(44svh, 88vw, 380px);
     margin-top: 12px;
-    clip-path: inset(0 0 calc(var(--p,0) * var(--cut,0) * 1px) 0);
   }
-  .stage canvas {
-    transform-origin: 50% 0;
-    transform: translateY(calc(var(--p,0) * var(--ty,0) * 1px)) scale(calc(1 + var(--p,0) * (var(--k,1) - 1)));
-  }
-  .stage.glide canvas { transition: transform 280ms cubic-bezier(.2,.8,.2,1) }
-  .cap { opacity: calc(1 - var(--p,0) * 3); font-size: 12px }
-  #work { padding-top: 36px }
+  #work { padding-top: 24px }
   .links { flex-direction: column; align-items: start; margin-top: 60px; padding: 36px 0 max(24px, env(safe-area-inset-bottom)) }
 }
 

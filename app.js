@@ -1,4 +1,4 @@
-// Halftone dots: a photo by default, each line of the list turns them into its number.
+// Halftone dots: a portrait that morphs into project artwork.
 // To swap the photo, replace img/portrait.jpg and adjust `crop` (x, y, width, height as fractions).
 (() => {
   'use strict';
@@ -8,7 +8,7 @@
   const ctx = cv.getContext('2d');
   const cap = document.getElementById('cap');
   const list = document.getElementById('list');
-  const who = document.querySelector('.who');
+  const work = document.getElementById('work');
   const rows = [...list.querySelectorAll('li[data-shape]')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -38,8 +38,7 @@
 
   const SHAPES = {
     // crop = [x, y, width, height] as fractions of the photo; levels = [darkest, brightest that still gets a dot]
-    me:    { kind: 'photo', src: 'img/portrait-2.jpg', crop: [0.22, 0.17, 0.66, 0.64], levels: [0.04, 0.72], gamma: 1.3, cut: [0.5, 0.55], cutSoft: 0.38, color: '#16140f',
-             cap: canHover ? 'Hover over a project or click the dots' : 'Tap a project or the dots' },
+    me:    { kind: 'photo', src: 'img/portrait-2.jpg', crop: [0.22, 0.17, 0.66, 0.64], levels: [0.04, 0.72], gamma: 1.3, cut: [0.5, 0.55], cutSoft: 0.38, color: '#16140f' },
     thespis: { kind: 'text', lines: ['THESPIS'], color: '#2440c8', cap: 'Script and film short videos on iPhone' },
     frc:   { kind: 'text', lines: ['1st'], color: '#2440c8', cap: 'Greek team in FRC · Creativity Award 2025' },
     video: { kind: 'text', lines: ['8.4M'], color: '#2440c8', cap: 'Recorded views · Aug to Nov 2026' },
@@ -71,36 +70,22 @@
     cols = Math.max(8, Math.floor(region.w / s));
     rowsN = Math.max(8, Math.floor(region.h / (s * 0.866)));
     maxR = s * 0.58;
-    // phones: the dots area is pinned to the top and gives up its lower half as you scroll
-    cutPx = wide.matches ? 0 : Math.round(H * 0.5);
-    stickAt = who.offsetTop + who.offsetHeight + (parseFloat(getComputedStyle(stage).marginTop) || 0);
-    stage.style.setProperty('--cut', cutPx);
   }
 
-  /* ---------- phones: big at the top of the page, a compact pinned strip once you scroll ---------- */
-  let cutPx = 0, stickAt = 0, compactP = 0, glideT = 0;
-  function onScroll() {
-    let p = 0;
-    if (!wide.matches && cutPx) p = Math.max(0, Math.min(1, (window.scrollY - stickAt) / cutPx));
-    if (p !== compactP) { compactP = p; stage.style.setProperty('--p', p.toFixed(4)); }
+  // On narrow screens the artwork introduces Selected Work as it enters the viewport.
+  function mobileArtwork() {
+    const approachingWork = scrollY > 48 && work.getBoundingClientRect().top < innerHeight * 0.78;
+    return !reduce && approachingWork ? 'thespis' : 'me';
   }
-  // how much the current shape must shrink and move to sit centred in the strip
-  function fitCompact(sh) {
-    let k = 1, ty = 0;
-    if (!wide.matches && cutPx && sh && sh.box) {
-      const band = H - cutPx, top = sh.box.minY - maxR, bottom = sh.box.maxY + maxR;
-      k = Math.min(1, (band - 38) / (bottom - top));
-      ty = band / 2 - 1 - (k * (top + bottom)) / 2;
-    }
-    stage.style.setProperty('--k', k.toFixed(4));
-    stage.style.setProperty('--ty', ty.toFixed(1));
-  }
-  function glide() {
-    stage.classList.add('glide');
-    clearTimeout(glideT);
-    glideT = setTimeout(() => stage.classList.remove('glide'), 300);
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
+
+  let scrollFrame = 0;
+  window.addEventListener('scroll', () => {
+    if (wide.matches || reduce || scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      if (!wide.matches) show(mobileArtwork());
+    });
+  }, { passive: true });
 
   /* ---------- rasterising a shape into dots ---------- */
   function canvasOf(w, h) {
@@ -131,7 +116,7 @@
     a.drawImage(im, sx, sy, sw, shh, sh.rect.x, sh.rect.y, dw, dh);
   }
 
-  function drawText(a, aw, ah, lines) {
+  function drawText(a, aw, ah, lines, yRatio) {
     const font = px => `bold ${px}px "Helvetica Neue", Arial, sans-serif`;
     a.fillStyle = '#000'; a.textAlign = 'center'; a.textBaseline = 'alphabetic';
     if ('letterSpacing' in a) a.letterSpacing = '0.01em';
@@ -143,7 +128,8 @@
     const k = Math.min((aw * 0.96) / widest, (ah * (n > 1 ? 0.84 : 0.6)) / blockH);
     px *= k; a.font = font(px);
     const ch = capH * k, gap = ch * gapR, total = ch * n + gap * (n - 1);
-    let y = (ah - total) / 2 + ch;
+    const centerY = Math.min(ah * yRatio, ah - total / 2);
+    let y = centerY - total / 2 + ch;
     for (const l of lines) { a.fillText(l, aw / 2, y); y += ch + gap; }
   }
 
@@ -176,10 +162,13 @@
     a.fillStyle = '#fff'; a.fillRect(0, 0, A.width, A.height);
     if (sh.kind === 'photo') drawPhoto(a, A.width, A.height, sh);
     else if (sh.kind === 'route') drawRoute(a, A.width, A.height);
-    else drawText(a, A.width, A.height, sh.lines);
+    else {
+      // Bring the mobile wordmark down toward its caption and the work list.
+      const yRatio = !wide.matches && sh === SHAPES.thespis ? 0.84 : 0.5;
+      drawText(a, A.width, A.height, sh.lines, yRatio);
+    }
     const d = downsample(A, cols, rowsN);
     const pts = [];
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     const [lo, hi] = sh.levels || [0, 1], gamma = sh.gamma || 1;
     const photo = sh.kind === 'photo' && sh.rect;
     const fade = photo ? (sh.fade || 0) : 0;
@@ -214,19 +203,11 @@
         const x = region.x + (c + 0.5 + (r & 1 ? 0.5 : 0)) * s;
         const y = region.y + (r + 0.5) * s * 0.866;
         pts.push(x, y, rad);
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
       }
     }
-    if (!pts.length) {
-      pts.push(region.x + region.w / 2, region.y + region.h / 2, 0);
-      minX = maxX = pts[0]; minY = maxY = pts[1];
-    }
+    if (!pts.length) pts.push(region.x + region.w / 2, region.y + region.h / 2, 0);
     sh.pts = Float32Array.from(pts);
     sh.count = pts.length / 3;
-    sh.box = { minX, maxX, minY, maxY };
   }
 
   /* ---------- particles ---------- */
@@ -306,7 +287,12 @@
   /* ---------- states ---------- */
   let current = '';
   function placeCap(sh) {
-    cap.textContent = reduce && sh === SHAPES.me ? '' : sh.cap;
+    if (sh === SHAPES.me) {
+      const instruction = canHover ? 'Hover over a project or click the dots' : 'Tap a project or the dots';
+      cap.textContent = reduce ? '' : wide.matches ? instruction : 'Tap the dots';
+    } else {
+      cap.textContent = sh.cap;
+    }
     cap.style.color = sh === SHAPES.me ? '' : sh.color;
   }
   function show(key, force) {
@@ -318,9 +304,7 @@
     // On touch screens wait for the dots to form before revealing their label.
     cap.style.visibility = wide.matches || reduce ? '' : 'hidden';
     placeCap(sh);
-    if (compactP > 0.01 && !reduce) glide();
-    fitCompact(sh);
-    for (const li of rows) li.classList.toggle('on', li.dataset.shape === key);
+    for (const li of rows) li.classList.toggle('on', wide.matches && li.dataset.shape === key);
     schedule();
   }
 
@@ -360,15 +344,15 @@
     schedule();
   });
 
-  stage.addEventListener('click', () => show('me'));
+  stage.addEventListener('click', () => { if (wide.matches) show('me'); });
   for (const li of rows) {
     const key = li.dataset.shape;
-    li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(key); });
-    li.addEventListener('click', e => { if (!e.target.closest('a')) show(key); });
-    li.addEventListener('focusin', () => show(key));
+    li.addEventListener('pointerenter', e => { if (wide.matches && e.pointerType === 'mouse') show(key); });
+    li.addEventListener('click', e => { if (wide.matches && !e.target.closest('a')) show(key); });
+    li.addEventListener('focusin', () => { if (wide.matches) show(key); });
   }
-  list.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show('me'); });
-  list.addEventListener('focusout', e => { if (!list.contains(e.relatedTarget)) show('me'); });
+  list.addEventListener('pointerleave', e => { if (wide.matches && e.pointerType === 'mouse') show('me'); });
+  list.addEventListener('focusout', e => { if (wide.matches && !list.contains(e.relatedTarget)) show('me'); });
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; schedule(); }).observe(stage);
@@ -381,17 +365,19 @@
     let most = 1;
     for (const key of ORDER) { rasterize(SHAPES[key]); most = Math.max(most, SHAPES[key].count); }
     alloc(most);
-    onScroll();
   }
 
-  let resizeT = 0, ready = false;
+  let resizeT = 0, ready = false, builtWide = wide.matches;
   window.addEventListener('resize', () => {
     clearTimeout(resizeT);
     resizeT = setTimeout(() => {
       if (!ready) return; // the photo has not loaded yet; the first build is still to come
       const r = stage.getBoundingClientRect();
-      if (!wide.matches && r.width === W && r.height === H) return; // phone address bar show/hide
-      build(); show(current || 'me', true);
+      if (!wide.matches && !builtWide && r.width === W && r.height === H) return;
+      const artwork = wide.matches ? (builtWide && current) || 'me' : mobileArtwork();
+      build();
+      builtWide = wide.matches;
+      show(artwork, true);
     }, 160);
   });
 
@@ -404,7 +390,8 @@
     if (img) SHAPES.me.img = img;
     else Object.assign(SHAPES.me, { kind: 'text', lines: ['JA'] });
     build();
+    builtWide = wide.matches;
     ready = true;
-    show('me', true);
+    show(builtWide ? 'me' : mobileArtwork(), true);
   });
 })();
