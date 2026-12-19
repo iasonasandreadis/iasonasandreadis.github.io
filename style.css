@@ -89,6 +89,15 @@ em { color: var(--accent); font-family: Georgia, "Times New Roman", serif; font-
 .list li::before { content: counter(work, decimal-leading-zero); font: var(--mono); color: var(--muted); padding-top: 6px }
 h3 { font-size: clamp(23px,2vw,30px); line-height: 1.16; font-weight: 500; letter-spacing: -.045em }
 .archive h3 { font-size: 21px }
+.project-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px }
+.venture-tag {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: var(--accent);
+  font: var(--mono);
+  white-space: nowrap;
+}
 .what p { color: var(--muted); margin-top: 8px; max-width: 39ch }
 .go { align-self: start; gap: 16px; margin-top: -7px; font-size: 14px }
 .go a::after, .email::after { content: "↗"; margin-left: 5px; font-size: .95em }
