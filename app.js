@@ -40,7 +40,7 @@
     // crop = [x, y, width, height] as fractions of the photo; levels = [darkest, brightest that still gets a dot]
     me:    { kind: 'photo', src: 'img/portrait-2.jpg', crop: [0.22, 0.17, 0.66, 0.64], levels: [0.04, 0.72], gamma: 1.3, cut: [0.5, 0.55], cutSoft: 0.38, color: '#16140f',
              cap: canHover ? 'Hover over a project or click the dots' : 'Tap a project or the dots' },
-    thespis: { kind: 'text', lines: ['Thespis'], color: '#2440c8', cap: 'Currently building · Video creation app' },
+    thespis: { kind: 'text', lines: ['THESPIS'], color: '#2440c8', cap: 'iPhone beta · Script and film short videos' },
     frc:   { kind: 'text', lines: ['1st'], color: '#2440c8', cap: 'Greek team in FRC · Creativity Award 2025' },
     video: { kind: 'text', lines: ['8.4M'], color: '#2440c8', cap: 'Recorded views · Aug to Nov 2026' },
     study: { kind: 'text', lines: ['50'], color: '#2440c8', cap: 'Sign-ups in 12 days · Oct 2026' },
