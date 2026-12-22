@@ -77,7 +77,7 @@ em { color: var(--accent); font-family: Georgia, "Times New Roman", serif; font-
 .label { color: var(--muted); font: var(--mono); letter-spacing: .075em; text-transform: uppercase }
 .list { list-style: none; margin-top: 16px; border-top: 1px solid var(--ink); counter-reset: work }
 .list + .label { margin-top: 64px }
-.archive { counter-reset: work 3 }
+.archive { counter-reset: work 2 }
 .list li {
   display: grid;
   grid-template-columns: 24px minmax(0,1fr) auto;
@@ -89,15 +89,6 @@ em { color: var(--accent); font-family: Georgia, "Times New Roman", serif; font-
 .list li::before { content: counter(work, decimal-leading-zero); font: var(--mono); color: var(--muted); padding-top: 6px }
 h3 { font-size: clamp(23px,2vw,30px); line-height: 1.16; font-weight: 500; letter-spacing: -.045em }
 .archive h3 { font-size: 21px }
-.project-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px }
-.venture-tag {
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: var(--accent);
-  font: var(--mono);
-  white-space: nowrap;
-}
 .what p { color: var(--muted); margin-top: 8px; max-width: 39ch }
 .go { align-self: start; gap: 16px; margin-top: -7px; font-size: 14px }
 .go a::after, .email::after { content: "↗"; margin-left: 5px; font-size: .95em }

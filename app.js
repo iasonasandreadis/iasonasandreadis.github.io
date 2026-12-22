@@ -39,7 +39,6 @@
   const SHAPES = {
     // crop = [x, y, width, height] as fractions of the photo; levels = [darkest, brightest that still gets a dot]
     me:    { kind: 'photo', src: 'img/portrait-2.jpg', crop: [0.22, 0.17, 0.66, 0.64], levels: [0.04, 0.72], gamma: 1.3, cut: [0.5, 0.55], cutSoft: 0.38, color: '#16140f' },
-    thespis: { kind: 'text', lines: ['THESPIS'], color: '#2440c8', cap: 'Script and film short videos on iPhone' },
     frc:   { kind: 'text', lines: ['1st'], color: '#2440c8', cap: 'Greek team in FRC · Creativity Award 2025' },
     video: { kind: 'text', lines: ['8.4M'], color: '#2440c8', cap: 'Recorded views · Aug to Nov 2026' },
     study: { kind: 'text', lines: ['50'], color: '#2440c8', cap: 'Sign-ups in 12 days · Oct 2026' },
@@ -75,7 +74,7 @@
   // On narrow screens the artwork introduces Selected Work as it enters the viewport.
   function mobileArtwork() {
     const approachingWork = scrollY > 48 && work.getBoundingClientRect().top < innerHeight * 0.78;
-    return !reduce && approachingWork ? 'thespis' : 'me';
+    return !reduce && approachingWork ? ORDER[1] : 'me';
   }
 
   let scrollFrame = 0;
@@ -163,8 +162,8 @@
     if (sh.kind === 'photo') drawPhoto(a, A.width, A.height, sh);
     else if (sh.kind === 'route') drawRoute(a, A.width, A.height);
     else {
-      // Bring the mobile wordmark down toward its caption and the work list.
-      const yRatio = !wide.matches && sh === SHAPES.thespis ? 0.84 : 0.5;
+      // Bring the first mobile project graphic down toward its caption and the work list.
+      const yRatio = !wide.matches && sh === SHAPES[ORDER[1]] ? 0.84 : 0.5;
       drawText(a, A.width, A.height, sh.lines, yRatio);
     }
     const d = downsample(A, cols, rowsN);
